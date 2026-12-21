@@ -47,6 +47,27 @@ The project reached what it set out to do and is stopped here on purpose.
 - **Overrides table** for via names and town names; holiday exceptions; a
   PDF line book; more operators.
 
+**If reopened, start here.** The current pages are good for exploring but
+slow for the most common question, "can I get from X to Y, and when?"
+In order:
+1. **"Where can I go from here?"** on each town page: every town reachable
+   without changing buses, with departure and arrival times and days, each
+   linking to its line. Precomputed in Python, so still static and offline.
+2. **Time awareness:** a little JavaScript to highlight today's departures
+   and the next bus, and grey out ones that have left.
+3. **Link each line to its return direction,** so the way home is one tap
+   away.
+4. **What's at the stop:** one hand-written note per stop (downtown,
+   park-and-ride, near a car rental, nothing nearby).
+
+**Comparison with Apple Maps** (checked 2026-12-20): Apple uses the same
+Trailways feed (its route names carry the same `-D` period suffix) and draws
+routes from `shapes.txt`. It knows the time ("Service resumes 9:00 AM") and
+shows what's around each stop. But it lists buses by route number ("104-D
+Bus") instead of destination, and gives Trailways no line strip, only rail
+(Amtrak) gets one. The gap riders face is presentation, not data, which is
+what this project's design targets.
+
 To pick it up again, start with "How to rebuild the data" below.
 
 ## Goal
