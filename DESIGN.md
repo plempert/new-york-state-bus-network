@@ -11,8 +11,11 @@ The project reached what it set out to do and is stopped here on purpose.
   searchable town list.
 - An installable, offline PWA: every page is cached on first visit, and
   rebuilds are picked up automatically.
-- Every page says which schedule period it shows (Jan 5 – Jul 1, 2027) and
+- Every page says which schedule period it shows (Jan 6 – Jul 1, 2027) and
   that times are out of date after that.
+- **Added 2026-12-21** (ideas taken from an earlier iPhone app, see "Town
+  pages"): each town page lists its departures for a chosen date in time
+  order, and the town list opens with a map of town dots.
 
 **Known limitations**
 - **One operator** (Trailways), so the network shown is a slice, not the
@@ -53,8 +56,9 @@ In order:
 1. **"Where can I go from here?"** on each town page: every town reachable
    without changing buses, with departure and arrival times and days, each
    linking to its line. Precomputed in Python, so still static and offline.
-2. **Time awareness:** a little JavaScript to highlight today's departures
-   and the next bus, and grey out ones that have left.
+2. ~~**Time awareness**~~ Done 2026-12-21 for town pages ("Departures on
+   [date]"). Line pages could do the same: dim the trip columns that don't
+   run on the chosen date.
 3. **Link each line to its return direction,** so the way home is one tap
    away.
 4. **What's at the stop:** one hand-written note per stop (downtown,
@@ -129,7 +133,8 @@ This project is for **riders**:
 - Trip planning, and checking whether a transfer actually connects.
 - Real-time data (delays, live bus locations).
 - Ticket sales (we may link to the operator's site).
-- A geographic or subway-style map (maybe a small orientation map later).
+- A geographic or subway-style map. (A small orientation map of town dots
+  was added later; see "Town pages".)
 
 ## Data source: GTFS
 
@@ -300,6 +305,37 @@ line list:
   could be merged into one.
 - **Browser caching:** browsers cache `style.css`, so after changing it an
   old copy could keep showing. The PWA's versioned cache (below) solves this.
+
+Added 2026-12-21, after looking back at an earlier offline Amtrak iPhone
+app (Swift, Jan 2023), whose best idea was "departures from this station
+on this date":
+
+- **"Departures on [date]"** at the top of each town page: every bus
+  leaving the town that day, in time order, with a date picker that starts
+  on today (or the nearest day the timetable covers, with a note saying
+  so). Python writes every departure of the week with its trip's service
+  days and dates as `data-*` attributes; `web/town.js` (about 100 lines,
+  commented) shows only the ones running on the chosen date and sorts them.
+  - **After midnight:** a GTFS time like `24:45` belongs to the trip's
+    service day, so the bus actually leaves the *next* morning. The script
+    checks the previous day's service for those, as the Amtrak app did.
+    So on the first day of the timetable (Jan 6) the 12:45a bus is absent:
+    its trip would have started Jan 5.
+  - **Today:** buses that have already left are greyed out.
+  - **Without JavaScript** the section stays hidden and the weekly list
+    below ("Every week, by line") still works.
+  - **Checked** against SQL: Kingston on Saturday Jan 16, 2027 has 23
+    departures on the page and in a direct query.
+- **Schedule period fixed:** the period shown is now from the latest trip
+  start date to the earliest end date (Jan 6 – Jul 1, 2027). Before, it
+  used the earliest start date, Jan 5, when only one trip started that day.
+- **Town map** at the top of the town list: an SVG drawn by Python, one dot
+  per town at the average position of its stops, no base map (so offline).
+  Labels for the 12 busiest towns, each on the side of its dot that covers
+  fewer other dots. Tap areas are drawn under all the dots so a tap on a dot
+  opens that town. **Limit:** some hamlets (around Woodstock, Keene/Keene
+  Valley) are a few pixels apart at phone size and can't be told apart by
+  tapping; the page points to the search box for those.
 
 ### The PWA (installable, offline)
 

@@ -12,7 +12,7 @@ and can be installed on a phone's home screen (a PWA).
 phone and use "Add to Home Screen" to install it).
 
 **Status: finished, not developed further.** The pages show the Trailways
-schedule valid **Jan 5 – Jul 1, 2027**. After that, rebuild with a fresh
+schedule valid **Jan 6 – Jul 1, 2027**. After that, rebuild with a fresh
 feed (below) or treat the times as out of date. See the Status section of
 [DESIGN.md](DESIGN.md) for what's done, the known limitations and ideas that
 weren't built.
@@ -71,7 +71,7 @@ The branch is replaced each time, since its history is just old builds.
 | `scripts/load_gtfs.py` | Loads the GTFS zip into SQLite |
 | `queries/` | SQL for exploring, plus the three queries the generator uses |
 | `scripts/build_site.py` | Builds line pages, town pages and the index |
-| `web/` | Hand-written CSS, app manifest, icons and service worker |
+| `web/` | Hand-written CSS, app manifest, icons, service worker and the town-page script (`town.js`) |
 | `docs/mockups/` | The original line-strip mockup |
 
 ## Limits worth knowing
