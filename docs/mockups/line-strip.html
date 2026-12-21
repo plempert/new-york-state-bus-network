@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: line strip (Oneonta → Kingston)</title>
+<!--
+  Design mockup from the brainstorming session, 2026-12-20.
+  Stops come from the Oneonta → Kingston route (Pine Hill Trailways).
+  Line codes (P2, N1, P1, A1), times and "other lines" badges are PLACEHOLDERS,
+  not real data.
+-->
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #efefef;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color: #1f1f1f;
+    display: flex;
+    justify-content: center;
+  }
+  .phone {
+    width: 340px;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid #d8d8d8;
+    padding: 20px 16px;
+  }
+  .header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .code {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #1D9E75; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 14px;
+  }
+  .title { font-weight: 500; font-size: 16px; }
+  .subtitle { font-size: 12px; color: #666; }
+  .chips { display: flex; gap: 6px; margin: 12px 0 14px; }
+  .chip { font-size: 12px; padding: 3px 8px; border-radius: 8px; }
+  .chip.days { background: #efefef; color: #555; }
+  .chip.next { background: #FAEEDA; color: #854F0B; }
+
+  .strip { position: relative; }
+  .bar {
+    position: absolute; left: 67px; top: 20px; bottom: 20px;
+    width: 6px; background: #1D9E75; border-radius: 3px;
+  }
+  .stop {
+    display: grid; grid-template-columns: 52px 34px 1fr;
+    align-items: center; min-height: 46px;
+  }
+  .time { font-size: 12px; color: #666; text-align: right; }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; border: 3px solid #1D9E75;
+    margin: auto; position: relative; z-index: 1;
+  }
+  .dot.big { width: 20px; height: 20px; }
+  .name { font-size: 14px; }
+  .name.end { font-weight: 500; }
+  .badge {
+    display: inline-block; font-size: 11px;
+    padding: 1px 6px; border-radius: 4px; margin: 2px 4px 0 0;
+  }
+  .badge.coral  { background: #FAECE7; color: #712B13; }
+  .badge.purple { background: #EEEDFE; color: #3C3489; }
+  .badge.blue   { background: #E6F1FB; color: #0C447C; }
+  .note { font-size: 11px; color: #888; margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <div class="code">P2</div>
+    <div>
+      <div class="title">Oneonta → Kingston</div>
+      <div class="subtitle">Pine Hill Trailways · 3 trips a week</div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip days">Runs Fri, Sun, Mon</span>
+    <span class="chip next">Next bus Fri</span>
+  </div>
+
+  <div class="strip">
+    <div class="bar"></div>
+
+    <div class="stop">
+      <span class="time">2:10p</span><div class="dot big"></div>
+      <div><div class="name end">Oneonta</div><span class="badge coral">N1 Binghamton–Albany</span></div>
+    </div>
+    <div class="stop">
+      <span class="time">2:45p</span><div class="dot"></div><div class="name">Delhi</div>
+    </div>
+    <div class="stop">
+      <span class="time">3:15p</span><div class="dot"></div><div class="name">Andes</div>
+    </div>
+    <div class="stop">
+      <span class="time">3:40p</span><div class="dot"></div>
+      <div><div class="name">Margaretville</div><span class="badge purple">P1 to NYC</span></div>
+    </div>
+    <div class="stop">
+      <span class="time">4:20p</span><div class="dot"></div><div class="name">Phoenicia</div>
+    </div>
+    <div class="stop">
+      <span class="time">4:45p</span><div class="dot"></div><div class="name">Woodstock</div>
+    </div>
+    <div class="stop">
+      <span class="time">5:15p</span><div class="dot big"></div>
+      <div><div class="name end">Kingston</div><span class="badge blue">A1 NYC–Albany</span><span class="badge purple">P1 to NYC</span></div>
+    </div>
+  </div>
+
+  <div class="note">Mockup · times and transfers are placeholders</div>
+</div>
+</body>
+</html>

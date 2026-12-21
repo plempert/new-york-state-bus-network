@@ -1,0 +1,14 @@
+# Downloaded GTFS feeds: large, and can be re-downloaded (see DESIGN.md).
+data/raw/
+
+# Generated SQLite databases: rebuilt from the raw feeds by scripts/load_gtfs.py.
+data/*.sqlite
+
+# macOS Finder metadata
+.DS_Store
+
+# Python bytecode cache
+__pycache__/
+
+# Generated pages: rebuilt by scripts/build_site.py.
+site/
