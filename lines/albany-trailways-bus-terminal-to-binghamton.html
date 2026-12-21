@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albany (Trailways Bus Terminal) → Binghamton</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-title" content="NY Buses">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div class="line-page" style="--line-color: #B42127">
+
+  <a class="back" href="../lines.html">← All lines</a>
+
+  <div class="header">
+    <div class="brand-badge" style="background: #B42127; color: #FFFFFF">A</div>
+    <div>
+      <div class="title">Albany (Trailways Bus Terminal) → Binghamton</div>
+      
+      <div class="subtitle">Adirondack Trailways · 5 trips a week</div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip">Schedule Jan 6, 2027 – Jul 1, 2027</span>
+  </div>
+
+  <div class="shared-road">Buses to New York and Syracuse also stop at most stops along this road.</div>
+
+  <div class="timetable-scroll">
+    <table class="strip">
+      <thead><tr><th></th><th></th><th>A134<br>Mon, Thu–Sun</th></tr></thead>
+      <tbody>
+        <tr class="first" id="stop-NYALBANYG"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/albany.html">Albany (Trailways Bus Terminal)</a><div class="also"><span class="also-label">Also from here: </span>Montreal · Queens Village</div></td><td class="time">10:35a</td></tr><tr class="" id="stop-NYALBSUNY"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/albany.html">Albany (SUNY)</a><div class="also"><span class="also-label">Also from here: </span>Queens Village</div></td><td class="time">10:55a</td></tr><tr class="" id="stop-NYSCHSCHN"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/schenectady.html">Schenectady</a></td><td class="time">11:15a</td></tr><tr class="" id="stop-NYCOBCBLS"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/cobleskill.html">Cobleskill</a></td><td class="time">12:00p</td></tr><tr class="" id="stop-NYCOBSUNY"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/cobleskill.html">Cobleskill (SUNY)</a></td><td class="time">12:10p</td></tr><tr class="" id="stop-NYONEONNT"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/oneonta.html">Oneonta</a><div class="also"><span class="also-label">Also from here: </span>Kingston · Utica</div></td><td class="time">12:55p</td></tr><tr class="last" id="stop-NYBINBNGH"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/binghamton.html">Binghamton</a><div class="also"><span class="also-label">Also from here: </span>Buffalo · Rochester · Toronto</div></td><td class="time">2:05p</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    "Also from here" lists places other Trailways lines go from the same stop.
+    Connections aren't guaranteed: check times, and buy tickets for each bus.<br>
+    Schedule valid Jan 6, 2027 – Jul 1, 2027; after that, these times are out of date. Holiday changes aren't shown: check with Trailways before you travel.<br>Data: Trailways GTFS feed, version 20261216-0930. An unofficial guide, not affiliated with Trailways.
+  </div>
+</div>
+<script>
+  // Register the service worker, if this browser supports them.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("../sw.js");
+  }
+</script>
+</body>
+</html>

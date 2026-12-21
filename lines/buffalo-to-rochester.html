@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffalo → Rochester</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-title" content="NY Buses">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div class="line-page" style="--line-color: #B42127">
+
+  <a class="back" href="../lines.html">← All lines</a>
+
+  <div class="header">
+    <div class="brand-badge" style="background: #B42127; color: #FFFFFF">N</div>
+    <div>
+      <div class="title">Buffalo → Rochester</div>
+      
+      <div class="subtitle">New York Trailways · 2 trips a week</div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip">Schedule Jan 6, 2027 – Jul 1, 2027</span>
+  </div>
+
+  <div class="shared-road">Buses to New York and Toronto also stop at most stops along this road.</div>
+
+  <div class="timetable-scroll">
+    <table class="strip">
+      <thead><tr><th></th><th></th><th>N829<br>Tue, Wed</th></tr></thead>
+      <tbody>
+        <tr class="first" id="stop-NYBUFBFFL"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/buffalo.html">Buffalo</a></td><td class="time">7:10a</td></tr><tr class="" id="stop-NYBTVBTVA"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/batavia.html">Batavia (Citgo Gas Station)</a></td><td class="time">8:00a</td></tr><tr class="last" id="stop-NYROCRCTR"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/rochester.html">Rochester</a><div class="also"><span class="also-label">Also from here: </span>Binghamton</div></td><td class="time">8:45a</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    "Also from here" lists places other Trailways lines go from the same stop.
+    Connections aren't guaranteed: check times, and buy tickets for each bus.<br>
+    Schedule valid Jan 6, 2027 – Jul 1, 2027; after that, these times are out of date. Holiday changes aren't shown: check with Trailways before you travel.<br>Data: Trailways GTFS feed, version 20261216-0930. An unofficial guide, not affiliated with Trailways.
+  </div>
+</div>
+<script>
+  // Register the service worker, if this browser supports them.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("../sw.js");
+  }
+</script>
+</body>
+</html>

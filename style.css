@@ -1,0 +1,193 @@
+/*
+  Styles for the generated line pages (site/lines/*.html).
+  Hand-written; build_site.py copies this file into site/.
+  Based on the mockup in docs/mockups/line-strip.html.
+*/
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: #efefef;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #1f1f1f;
+}
+
+/* The white card holding one line. Phone-width, centered on bigger screens. */
+.line-page {
+  max-width: 480px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid #d8d8d8;
+  padding: 20px 16px;
+}
+
+/* ---------- Header ---------- */
+
+.header { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  flex: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 15px;
+  /* background and color are set per line, inline in the HTML */
+}
+.title { font-weight: 600; font-size: 17px; }
+.subtitle { font-size: 12px; color: #666; margin-top: 2px; }
+.via { font-size: 13px; color: #444; }
+.line-name .via { font-size: 12px; color: #888; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
+.chip { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: #efefef; color: #555; }
+
+/* ---------- Strip + timetable ----------
+   One table: each row is a stop.
+   Columns: [dot on the colored bar] [stop name + notes] [one column per trip]
+*/
+
+.timetable-scroll { overflow-x: auto; }   /* trip columns scroll sideways on phones */
+
+table.strip { border-collapse: collapse; width: 100%; }
+table.strip th {
+  font-size: 11px; font-weight: 500; color: #666;
+  text-align: right; padding: 0 6px 8px 14px; white-space: nowrap; vertical-align: bottom;
+}
+table.strip td { padding: 0; vertical-align: middle; }
+
+/* The dot column. The colored bar is drawn by ::before on every row,
+   so the rows join into one continuous line. */
+td.bar {
+  position: relative;
+  width: 34px; min-width: 34px;
+  height: 44px;
+}
+td.bar::before {
+  content: "";
+  position: absolute; left: 14px; top: 0; bottom: 0;
+  width: 6px;
+  background: var(--line-color);
+}
+/* First and last rows: bar only runs half-way, so it ends at the dot. */
+tr.first td.bar::before { top: 50%; }
+tr.last  td.bar::before { bottom: 50%; }
+
+.dot {
+  position: relative; z-index: 1;
+  display: block; margin: 0 auto 0 8px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--line-color);
+}
+tr.first .dot, tr.last .dot { width: 16px; height: 16px; margin-left: 6px; }
+
+td.stop { padding: 6px 8px 6px 4px; min-width: 140px; max-width: 180px; }
+
+/* Keep the strip and the stop names in place while the trip columns
+   scroll sideways underneath them (position: sticky). They need a white
+   background so the scrolling times don't show through. */
+td.bar, th:nth-child(1) { position: sticky; left: 0;    background: #fff; z-index: 2; }
+td.stop, th:nth-child(2) { position: sticky; left: 34px; background: #fff; z-index: 2;
+                           border-right: 1px solid #eee; }
+.stop-name { font-size: 14px; }
+tr.first .stop-name, tr.last .stop-name { font-weight: 600; }
+
+.note { display: inline-block; font-size: 11px; color: #854F0B; background: #FAEEDA;
+        padding: 1px 6px; border-radius: 4px; margin: 2px 4px 0 0; }
+
+.also { font-size: 11px; color: #3C3489; margin-top: 2px; }
+.also-label { color: #888; }
+
+.shared-road { font-size: 12px; color: #3C3489; background: #EEEDFE;
+               padding: 6px 10px; border-radius: 8px; margin-bottom: 14px; }
+
+td.time {
+  font-size: 13px; text-align: right; padding: 0 6px 0 14px;
+  white-space: nowrap; font-variant-numeric: tabular-nums; color: #333;
+}
+td.time.none { color: #bbb; }           /* trip doesn't stop here */
+.next-day { font-size: 10px; color: #A32D2D; vertical-align: super; }
+
+/* ---------- Navigation ---------- */
+
+a.back { display: inline-block; font-size: 13px; color: #555;
+         text-decoration: none; margin-bottom: 12px; }
+
+/* ---------- Index page ---------- */
+
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+.intro { font-size: 13px; color: #666; margin: 0 0 8px; }
+h2 { font-size: 14px; font-weight: 600; color: #666; margin: 20px 0 6px; }
+
+.line-list { list-style: none; margin: 0; padding: 0; }
+.line-list li { border-top: 1px solid #eee; }
+.line-list a {
+  display: block; padding: 10px 2px;
+  color: inherit; text-decoration: none;
+}
+.line-list a:hover { background: #f7f7f7; }
+.line-name { display: block; font-size: 14px; }
+.line-meta { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+
+.intro a { color: #185FA5; }
+
+/* ---------- Town pages ---------- */
+
+a.stop-name { display: block; color: inherit; text-decoration: none; }
+a.stop-name:hover { text-decoration: underline; }
+
+/* Briefly highlight the stop a town page linked to (#stop-...). */
+tr:target td.stop { background: #FAEEDA; }
+tr { scroll-margin-top: 120px; }   /* leave the stops before it in view */
+
+.filter { width: 100%; box-sizing: border-box; font-size: 15px;
+          padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; margin: 4px 0 10px; }
+
+.distance { font-size: 12px; color: #854F0B; margin: -2px 0 6px; }
+
+.line-list li .deps { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0 2px 10px; }
+.dep { font-size: 12px; background: #efefef; border-radius: 6px; padding: 2px 6px;
+       font-variant-numeric: tabular-nums; }
+.dep-days { color: #888; }
+
+/* "Departures on [date]": one row per bus, time on the left.
+   town.js hides the buses that don't run that day, and greys out
+   today's buses that have already left (class "gone"). */
+.day-heading { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.day-heading input { font: inherit; font-size: 14px; color: #222; padding: 3px 6px;
+                     border: 1px solid #ccc; border-radius: 8px; }
+.day-note { font-size: 12px; color: #854F0B; margin: 0 0 8px; }
+#day-list a { display: flex; gap: 12px; align-items: baseline; }
+.day-time { flex: none; width: 52px; font-size: 15px; font-weight: 600;
+            font-variant-numeric: tabular-nums; }
+.day-what { display: flex; flex-direction: column; min-width: 0; }
+#day-list li.gone { opacity: 0.45; }
+.week-heading { margin-top: 28px; }
+
+/* ---------- Footer ---------- */
+
+.footer { font-size: 11px; color: #888; margin-top: 16px; line-height: 1.5; }
+
+/* ---------- Network maps (town list and town pages) ----------
+   One SVG per map; the shared background (map-base.svg) is pulled in with
+   <use>. map.js zooms by changing the viewBox and sets --k to the zoom, so
+   names keep the same size on screen: font size divided by k. */
+
+.net-map { position: relative; margin: 4px 0 12px; border-radius: 10px; overflow: hidden;
+           background: #d5e3ea; }
+.net-map svg { display: block; width: 100%; height: auto;
+               touch-action: pan-y; }        /* page scrolls; pinches come to map.js */
+.net-map.zoomed svg { touch-action: none; cursor: grab; }  /* zoomed: drag moves the map */
+.net-map .dot { fill: #0F6E56; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.net-map .dot.other { fill: #aab4af; }
+.net-map .hit { fill: transparent; }
+.net-map circle.here { fill: #E24B4A; stroke: #fff; stroke-width: 2; }
+.net-map a:hover .dot { fill: #E24B4A; }
+.net-map a.faded .dot { fill: #c9cfcc; }
+.net-map text { font-size: calc(11px / var(--k, 1)); fill: #333; pointer-events: none;
+                paint-order: stroke; stroke: #f4f5f3; stroke-width: calc(3px / var(--k, 1));
+                stroke-linejoin: round; }
+.net-map text.other { fill: #858f8a; }
+.net-map text.here { font-size: calc(12px / var(--k, 1)); font-weight: 600; fill: #A32D2D; }
+.map-zoom { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; }
+.map-zoom button { width: 30px; height: 30px; border: 1px solid #c9d1cd; border-radius: 6px;
+                   background: #fff; color: #333; font-size: 18px; line-height: 1; cursor: pointer; }
+.map-zoom button:disabled { color: #c3c8c5; cursor: default; }

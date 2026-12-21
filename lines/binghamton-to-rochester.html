@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binghamton → Rochester</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-title" content="NY Buses">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div class="line-page" style="--line-color: #B42127">
+
+  <a class="back" href="../lines.html">← All lines</a>
+
+  <div class="header">
+    <div class="brand-badge" style="background: #B42127; color: #FFFFFF">N</div>
+    <div>
+      <div class="title">Binghamton → Rochester</div>
+      
+      <div class="subtitle">New York Trailways · 5 trips a week</div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip">Schedule Jan 6, 2027 – Jul 1, 2027</span>
+  </div>
+
+  
+
+  <div class="timetable-scroll">
+    <table class="strip">
+      <thead><tr><th></th><th></th><th>N948<br>Mon, Thu–Sun</th></tr></thead>
+      <tbody>
+        <tr class="first" id="stop-NYBINBNGH"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/binghamton.html">Binghamton</a><div class="also"><span class="also-label">Also from here: </span>Albany · Buffalo · New York · Syracuse · Toronto</div></td><td class="time">2:25p</td></tr><tr class="" id="stop-NYELMELMR"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/elmira.html">Elmira (Transit Center)</a></td><td class="time">3:35p</td></tr><tr class="" id="stop-NYCNGCRNN"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/corning.html">Corning</a></td><td class="time">4:00p</td></tr><tr class="" id="stop-NYBTHBATH"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/bath.html">Bath</a></td><td class="time">4:30p</td></tr><tr class="" id="stop-NYHORHRNL"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/hornell.html">Hornell</a></td><td class="time">5:00p</td></tr><tr class="" id="stop-NYDANDNSV"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/dansville.html">Dansville</a></td><td class="time">5:25p</td></tr><tr class="" id="stop-NYSONSNYA"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/sonyea.html">Sonyea</a></td><td class="time">5:40p</td></tr><tr class="" id="stop-NYMTMMTMR"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/mount-morris.html">Mount Morris</a></td><td class="time">5:45p</td></tr><tr class="" id="stop-NYGENGNSO"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/geneseo.html">Geneseo</a></td><td class="time">5:55p</td></tr><tr class="" id="stop-NYAVOAVON"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/avon.html">Avon</a></td><td class="time">6:10p</td></tr><tr class="last" id="stop-NYROCRCTR"><td class="bar"><span class="dot"></span></td><td class="stop"><a class="stop-name" href="../towns/rochester.html">Rochester</a><div class="also"><span class="also-label">Also from here: </span>Buffalo · New York · Toronto</div></td><td class="time">6:45p</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    "Also from here" lists places other Trailways lines go from the same stop.
+    Connections aren't guaranteed: check times, and buy tickets for each bus.<br>
+    Schedule valid Jan 6, 2027 – Jul 1, 2027; after that, these times are out of date. Holiday changes aren't shown: check with Trailways before you travel.<br>Data: Trailways GTFS feed, version 20261216-0930. An unofficial guide, not affiliated with Trailways.
+  </div>
+</div>
+<script>
+  // Register the service worker, if this browser supports them.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("../sw.js");
+  }
+</script>
+</body>
+</html>
