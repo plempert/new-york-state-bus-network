@@ -218,6 +218,11 @@ def build_line(line_name, trip_rows, stop_rows, lines_at_stop, via=None):
             "number": t["route_short_name"].split()[-1],   # 'Trailways ADT P775' -> 'P775'
             "days": format_days(flags),
             "trips_per_week": sum(flags),
+            # The raw service days and dates, for pages that pick a date:
+            # "1111110" is Mon..Sun, so this trip runs every day but Sunday.
+            "day_flags": "".join(str(f) for f in flags),
+            "start_date": t["start_date"],
+            "end_date": t["end_date"],
             "stops": {r["stop_id"]: r for r in rows},
             "order": [r["stop_id"] for r in rows],
             "first_departure": rows[0]["departure_time"],
@@ -516,6 +521,54 @@ def render_line(line, feed):
     return page(title + via, body, "../", card_style=f'--line-color: {line["color"]}')
 
 
+def minutes_of(gtfs_time):
+    """'14:05:00' -> 845, minutes since the start of the service day.
+
+    Past-midnight times stay above 1440 ('25:30:00' -> 1530), so the page's
+    JavaScript can tell that the bus leaves the day after its trip started.
+    """
+    hours, minutes, _ = (int(part) for part in gtfs_time.split(":"))
+    return hours * 60 + minutes
+
+
+def render_day_departures(town, stops, feed):
+    """The "Departures on [date]" list at the top of a town page.
+
+    Python writes every departure of the week, in any order. Each item
+    carries its trip's service days and dates as data-* attributes,
+    and town.js shows only those running on the chosen date, in time order.
+    The section starts hidden, so without JavaScript the page shows only the
+    weekly list below it.
+    """
+    e = html.escape
+    several_stops = len(stops) > 1
+    items = []
+    for stop in stops:
+        for d in stop["departures"]:
+            line, trip = d["line"], d["trip"]
+            via = f' via {line["via"]}' if line["via"] else ""
+            where = f' · from {e(stop["name"])}' if several_stops else ""
+            items.append(
+                f'<li data-days="{e(trip["day_flags"])}" data-from="{e(trip["start_date"])}" '
+                f'data-to="{e(trip["end_date"])}" data-min="{minutes_of(d["departure_time"])}">'
+                f'<a href="../lines/{e(line["slug"])}.html#stop-{e(stop["stop_id"])}">'
+                f'<span class="day-time">{e(format_time(d["departure_time"])[0])}</span>'
+                f'<span class="day-what"><span class="line-name">→ {e(line["destination"])}{e(via)}</span>'
+                f'<span class="line-meta">{e(trip["number"])} · {e(line["brand"])}{where}</span></span>'
+                f"</a></li>"
+            )
+    if not items:
+        return ""
+    return f"""
+  <section id="day-departures" hidden
+           data-from="{e(feed['valid_from'])}" data-to="{e(feed['valid_to'])}"
+           data-range="{e(format_date(feed['valid_from']))} – {e(format_date(feed['valid_to']))}">
+    <h2 class="day-heading">Departures on <input id="day" type="date"></h2>
+    <p id="day-note" class="day-note" hidden></p>
+    <ol id="day-list" class="line-list">{"".join(items)}</ol>
+  </section>"""
+
+
 def render_town(town, feed):
     """One town: each of its stops, and the lines and times you can take from there."""
     e = html.escape
@@ -569,13 +622,16 @@ def render_town(town, feed):
   <h1>{e(town["name"])}</h1>
   <p class="intro">Buses you can board here, and when they leave.</p>
   <div class="chips"><span class="chip">{e(validity(feed))}</span></div>
+  {render_day_departures(town, stops, feed)}
+  <h2 class="week-heading">Every week, by line</h2>
   {"".join(sections)}
   <div class="footer">
     Times are the regular weekly schedule.
     Different lines don't guarantee a connection: check times, where each bus
     stops, and buy tickets for each bus.<br>
     {data_note(feed)}
-  </div>"""
+  </div>
+  <script src="../town.js"></script>"""
     return page(town["name"], body, "../")
 
 
@@ -672,10 +728,13 @@ def main():
         lines_at_stop.setdefault(r["stop_id"], []).append(r["line_name"])
 
     # Which feed, and which schedule period the pages show (every page says so).
+    # The period is the dates on which ALL the trips shown apply: from the
+    # latest start date to the earliest end date. (Using the earliest start
+    # instead claimed Jan 5, when only one trip started that day.)
     feed = {
         "version": db.execute("SELECT feed_version FROM feed_info").fetchone()[0],
-        "valid_from": min(t["start_date"] for t in trip_rows),
-        "valid_to": max(t["end_date"] for t in trip_rows),
+        "valid_from": max(t["start_date"] for t in trip_rows),
+        "valid_to": min(t["end_date"] for t in trip_rows),
     }
 
     out = Path(args.out)
@@ -689,6 +748,7 @@ def main():
     # Hand-written files: styles, app manifest, icons.
     shutil.copy(CSS_FILE, out / "style.css")
     shutil.copy(WEB / "manifest.webmanifest", out / "manifest.webmanifest")
+    shutil.copy(WEB / "town.js", out / "town.js")
     shutil.copytree(WEB / "icons", out / "icons", dirs_exist_ok=True)
 
     line_names = args.line or sorted({t["line_name"] for t in trip_rows})
