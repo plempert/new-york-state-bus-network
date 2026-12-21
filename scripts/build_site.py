@@ -385,7 +385,8 @@ def data_note(feed):
     e = html.escape
     return (f"{e(validity(feed))}; after that, these times are out of date. "
             f"Holiday changes aren't shown: check with Trailways before you travel.<br>"
-            f"Data: Trailways GTFS feed, version {e(feed['version'])}.")
+            f"Data: Trailways GTFS feed, version {e(feed['version'])}. "
+            f"An unofficial guide, not affiliated with Trailways.")
 
 
 def page(title, body, root, card_style=""):
