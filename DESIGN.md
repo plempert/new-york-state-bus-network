@@ -290,7 +290,8 @@ From building Oneonta → Kingston (2026-12-20):
 Built 2026-12-20. The town is the second way into the network, next to the
 line list:
 
-- **Town list** (`site/towns.html`): every town, alphabetically, with how
+- **Town list** (`site/towns.html`; the home page `site/index.html` since
+  2026-12-21): every town, alphabetically, with how
   many lines you can board there. A filter box hides towns that don't match
   what's typed. This is the site's first JavaScript: about ten lines,
   inline in the page.
@@ -472,7 +473,9 @@ GTFS feed ──► Python loads it into SQLite ──► SQL builds lines, stop
    Kingston.*
 5. **All lines, plus town index and line list.** *Done 2026-12-20: line
    list (`site/index.html`), town list (`site/towns.html`) and 109 town
-   pages.*
+   pages. On 2026-12-21 the town list (with the network map) became the
+   home page, `index.html`; the line list moved to `lines.html`, and
+   `towns.html` now just redirects home.*
 6. **"Other lines here" badges,** with same-stop/distance and operator facts.
 7. **Make it a PWA** (manifest, icon, service worker) and install it on a
    phone. *PWA done and tested offline 2026-12-20; installing on a phone

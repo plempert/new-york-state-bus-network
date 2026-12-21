@@ -10,9 +10,12 @@ Usage:
 
 Output:
     site/style.css                         copied from web/style.css
-    site/index.html                        all lines, grouped by brand
+    site/index.html                        home: the network map and all towns,
+                                           with a filter box
+    site/lines.html                        all lines, grouped by brand
     site/lines/oneonta-to-kingston.html    one page per line
-    site/towns.html                        all towns, with a filter box
+    site/towns.html                        old address of the town list; sends
+                                           visitors on to index.html
     site/towns/margaretville.html          one page per town: buses you can board there
     site/manifest.webmanifest, site/icons/ copied from web/ (makes it installable)
     site/sw.js                             service worker, from web/sw.js plus the
@@ -494,7 +497,7 @@ def render_line(line, feed):
         )
 
     body = f"""
-  <a class="back" href="../index.html">← All lines</a>
+  <a class="back" href="../lines.html">← All lines</a>
 
   <div class="header">
     <div class="brand-badge" style="background: {e(line["color"])}; color: {e(line["text_color"])}">{e(line["brand_letter"])}</div>
@@ -625,7 +628,7 @@ def render_town(town, feed, net):
         sections.append(f"<h2>{e(stop['name'])}</h2>{distances}{content}")
 
     body = f"""
-  <a class="back" href="../towns.html">← All towns</a>
+  <a class="back" href="../index.html">← All towns</a>
   <h1>{e(town["name"])}</h1>
   <p class="intro">Buses you can board here, and when they leave.</p>
   <div class="chips"><span class="chip">{e(validity(feed))}</span></div>
@@ -645,7 +648,8 @@ def render_town(town, feed, net):
 
 
 def render_town_list(towns, feed, net):
-    """All towns: a map of them, then an alphabetical list with a filter box."""
+    """The home page: the network map, then every town alphabetically with a
+    filter box."""
     e = html.escape
     items = "".join(
         f'<li data-name="{e(t["name"].lower())}"><a href="towns/{e(t["slug"])}.html">'
@@ -654,9 +658,11 @@ def render_town_list(towns, feed, net):
         for t in sorted(towns.values(), key=lambda t: t["name"])
     )
     body = f"""
-  <a class="back" href="index.html">← All lines</a>
-  <h1>Towns</h1>
-  <p class="intro">{len(towns)} towns with Trailways stops. Thicker lines have more buses a week. Tap a town, or find one by name.</p>
+  <h1>New York State bus lines</h1>
+  <p class="intro">{len(towns)} towns with Trailways stops. Tap a town to see where its
+    buses go and when, or find one by name. Thicker lines have more buses a week.
+    You can also <a href="lines.html">browse all lines</a>.</p>
+  <div class="chips"><span class="chip">{e(validity(feed))}</span></div>
   {net.overview_html("")}
   <input id="filter" class="filter" type="search" placeholder="Type a town name" autocomplete="off">
   <ul id="towns" class="line-list">{items}</ul>
@@ -675,8 +681,9 @@ def render_town_list(towns, feed, net):
       }}
     }});
   </script>
-  <div class="footer">{data_note(feed)}</div>"""
-    return page("Towns", body, "")
+  <div class="footer">Works offline once it has loaded.<br>
+    {data_note(feed)}</div>"""
+    return page("New York State bus lines", body, "")
 
 
 def render_index(lines, feed):
@@ -708,14 +715,25 @@ def render_index(lines, feed):
         sections.append(f"<h2>{e(brand)}</h2><ul class=\"line-list\">{''.join(items)}</ul>")
 
     body = f"""
-  <h1>New York State bus lines</h1>
+  <a class="back" href="index.html">← All towns</a>
+  <h1>All lines</h1>
   <p class="intro">{len(lines)} Trailways lines. Pick one to see its stops and times,
-    or <a href="towns.html">find a town</a> to see every bus that leaves from it.</p>
+    or <a href="index.html">find a town</a> to see every bus that leaves from it.</p>
   <div class="chips"><span class="chip">{e(validity(feed))}</span></div>
   {"".join(sections)}
   <div class="footer">Works offline once it has loaded.<br>
     {data_note(feed)}</div>"""
-    return page("New York State bus lines", body, "")
+    return page("All lines", body, "")
+
+
+def render_redirect(target):
+    """A page that only sends the visitor on to `target` (for an old address)."""
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url={target}">
+<title>Moved</title></head>
+<body><p>This page has moved: <a href="{target}">{target}</a></p></body></html>
+"""
 
 
 # ---------------------------------------------------------------- main
@@ -787,9 +805,8 @@ def main():
             print(f"Wrote {path}  ({len(line['stops'])} stops, {len(line['trips'])} trips)")
             lines.append(line)
 
-    index_path = out / "index.html"
-    index_path.write_text(render_index(lines, feed))
-    print(f"Wrote {index_path}  ({len(lines)} lines)")
+    (out / "lines.html").write_text(render_index(lines, feed))
+    print(f"Wrote {out / 'lines.html'}  ({len(lines)} lines)")
 
     towns = build_towns(lines)
     background = network_map.load_background(
@@ -800,8 +817,9 @@ def main():
     (out / "towns").mkdir(exist_ok=True)
     for town in towns.values():
         (out / "towns" / f"{town['slug']}.html").write_text(render_town(town, feed, net))
-    (out / "towns.html").write_text(render_town_list(towns, feed, net))
-    print(f"Wrote {out / 'towns.html'} and {len(towns)} town pages")
+    (out / "index.html").write_text(render_town_list(towns, feed, net))
+    (out / "towns.html").write_text(render_redirect("index.html"))
+    print(f"Wrote {out / 'index.html'} (home: map and towns) and {len(towns)} town pages")
 
     # Last, the service worker: it needs the list of every file above.
     files, version = write_service_worker(out)
