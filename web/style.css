@@ -165,3 +165,15 @@ tr { scroll-margin-top: 120px; }   /* leave the stops before it in view */
 /* ---------- Footer ---------- */
 
 .footer { font-size: 11px; color: #888; margin-top: 16px; line-height: 1.5; }
+
+/* ---------- Town map (towns.html) ----------
+   An SVG drawn by build_site.py: one dot per town, no base map. */
+
+.town-map { display: block; width: 100%; height: auto; margin: 4px 0 12px;
+            background: #f6f7f6; border-radius: 10px; }
+.town-map .dot { fill: #0F6E56; }
+.town-map .hit { fill: transparent; }
+.town-map a:hover .dot { fill: #E24B4A; }
+.town-map a.faded .dot { fill: #c9cfcc; }
+.town-map text { font-size: 11px; fill: #333; pointer-events: none;
+                 paint-order: stroke; stroke: #f6f7f6; stroke-width: 3px; }

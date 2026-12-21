@@ -635,8 +635,85 @@ def render_town(town, feed):
     return page(town["name"], body, "../")
 
 
+def render_town_map(towns, width=340, pad=16, labels=12):
+    """A small SVG map: one dot per town, placed by latitude and longitude.
+
+    No base map (coastlines, roads), so it needs no map service and works
+    offline; the dots alone show where the network reaches. Each dot links
+    to its town page. The towns with the most lines get a name label, unless
+    it would overlap one already placed.
+    """
+    e = html.escape
+
+    # A town's position: the average of its stops' positions.
+    points = []
+    for t in towns.values():
+        stops = list(t["stops"].values())
+        lat = sum(s["lat"] for s in stops) / len(stops)
+        lon = sum(s["lon"] for s in stops) / len(stops)
+        points.append((t, lat, lon))
+
+    # Projection: longitude -> x, latitude -> y, with longitude shrunk by
+    # cos(latitude) so shapes aren't stretched sideways (a degree of longitude
+    # is shorter than a degree of latitude this far north).
+    lats = [p[1] for p in points]
+    lons = [p[2] for p in points]
+    shrink = math.cos(math.radians((min(lats) + max(lats)) / 2))
+    scale = (width - 2 * pad) / ((max(lons) - min(lons)) * shrink)
+    height = round((max(lats) - min(lats)) * scale + 2 * pad)
+
+    def xy(lat, lon):
+        return (pad + (lon - min(lons)) * shrink * scale,
+                pad + (max(lats) - lat) * scale)
+
+    # Each town gets two links: a bigger transparent circle that makes it easy
+    # to tap, and the visible dot. All the tap circles are drawn first and all
+    # the dots on top, so where towns crowd together, tapping a dot always
+    # opens that town, not a neighbor whose tap circle reaches over it.
+    hits, dots, placed, label_svg = [], [], [], []
+    for t, lat, lon in points:
+        x, y = xy(lat, lon)
+        link = (f'<a href="towns/{e(t["slug"])}.html" data-name="{e(t["name"].lower())}">'
+                f'<title>{e(t["name"])}</title>')
+        hits.append(f'{link}<circle class="hit" cx="{x:.1f}" cy="{y:.1f}" r="9"/></a>')
+        dots.append(f'{link}<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3.5"/></a>')
+
+    # Labels, for the busiest towns only (the hubs). Each label goes to the
+    # right or the left of its dot, whichever covers fewer other dots, and
+    # is skipped if both sides would overlap a label already placed.
+    all_xy = [xy(lat, lon) for _, lat, lon in points]
+
+    def overlaps(a, b):
+        return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+    def dots_covered(box):
+        return sum(box[0] - 2 < px < box[2] + 2 and box[1] - 2 < py < box[3] + 2
+                   for px, py in all_xy)
+
+    hubs = sorted(points, key=lambda p: -p[0]["line_count"])[:labels]
+    for t, lat, lon in hubs:
+        x, y = xy(lat, lon)
+        w = 6 * len(t["name"])                  # rough width of 11px text
+        sides = []
+        for anchor, left in (("start", x + 6), ("end", x - 6 - w)):
+            box = (left, y - 9, left + w, y + 4)
+            fits = 0 <= box[0] and box[2] <= width
+            if fits and not any(overlaps(box, b) for b in placed):
+                sides.append((dots_covered(box), anchor, box))
+        if not sides:
+            continue
+        _, anchor, box = min(sides)
+        placed.append(box)
+        tx = x + 6 if anchor == "start" else x - 6
+        label_svg.append(f'<text x="{tx:.1f}" y="{y + 3.5:.1f}" text-anchor="{anchor}">{e(t["name"])}</text>')
+
+    return (f'<svg id="town-map" class="town-map" viewBox="0 0 {width} {height}" '
+            f'aria-label="Map of the {len(points)} towns">'
+            f'{"".join(hits)}{"".join(dots)}{"".join(label_svg)}</svg>')
+
+
 def render_town_list(towns, feed):
-    """All towns, alphabetically, with a filter box."""
+    """All towns: a map of them, then an alphabetical list with a filter box."""
     e = html.escape
     items = "".join(
         f'<li data-name="{e(t["name"].lower())}"><a href="towns/{e(t["slug"])}.html">'
@@ -647,17 +724,22 @@ def render_town_list(towns, feed):
     body = f"""
   <a class="back" href="index.html">← All lines</a>
   <h1>Towns</h1>
-  <p class="intro">{len(towns)} towns with Trailways stops.</p>
+  <p class="intro">{len(towns)} towns with Trailways stops. Tap a dot, or find one by name (where towns crowd together, the name is easier).</p>
+  {render_town_map(towns)}
   <input id="filter" class="filter" type="search" placeholder="Type a town name" autocomplete="off">
   <ul id="towns" class="line-list">{items}</ul>
 
   <script>
-    // Hide towns whose name doesn't contain what's typed in the box.
+    // Hide towns whose name doesn't contain what's typed in the box,
+    // and fade their dots on the map.
     const input = document.getElementById("filter");
     input.addEventListener("input", () => {{
       const typed = input.value.trim().toLowerCase();
       for (const item of document.querySelectorAll("#towns li")) {{
         item.hidden = !item.dataset.name.includes(typed);
+      }}
+      for (const dot of document.querySelectorAll("#town-map a")) {{
+        dot.classList.toggle("faded", !dot.dataset.name.includes(typed));
       }}
     }});
   </script>
