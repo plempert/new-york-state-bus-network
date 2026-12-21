@@ -33,20 +33,26 @@ self.addEventListener("install", (event) => {
 });
 
 // 3. Activate: delete caches from older versions, then control open pages.
+//    Only OUR caches (named "ny-buses-..."): other apps hosted on the same
+//    address (e.g. other projects on plempert.github.io) share the browser's
+//    cache storage, and theirs must be left alone.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((names) => Promise.all(
-        names.filter((name) => name !== CACHE).map((name) => caches.delete(name))
+        names
+          .filter((name) => name.startsWith("ny-buses-") && name !== CACHE)
+          .map((name) => caches.delete(name))
       ))
       .then(() => self.clients.claim())
   );
 });
 
-// 2. Fetch: answer from the cache; fall back to the network.
+// 2. Fetch: answer from our cache; fall back to the network.
 self.addEventListener("fetch", (event) => {
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true })
+    caches.open(CACHE)
+      .then((cache) => cache.match(event.request, { ignoreSearch: true }))
       .then((cached) => cached || fetch(event.request))
   );
 });
