@@ -10,8 +10,7 @@
 --   (e.g. '25:30:00' = 1:30am the next day), so they aren't real clock times.
 -- * Columns the feed leaves empty are stored as NULL.
 --
--- Not loaded: shapes.txt (exact road paths, 229 MB, not needed for the line
--- view) and Trailways' non-standard ticketing_*.txt files.
+-- Not loaded: Trailways' non-standard ticketing_*.txt files.
 
 -- agency.txt: the bus companies.
 CREATE TABLE agency (
@@ -107,3 +106,19 @@ CREATE TABLE stop_times (
 
 -- Speeds up "which trips stop at this stop?" queries.
 CREATE INDEX stop_times_by_stop ON stop_times (stop_id);
+
+-- shapes.txt: the road path of each trip, as a series of points (about one
+-- every 17 m; 2.9 million rows). Used only to draw the maps. shape_dist_traveled
+-- is kilometers from the start of the shape, in the same units as
+-- stop_times.shape_dist_traveled, so the piece of road between two stops is
+-- "the points whose distance lies between those two stops' distances".
+-- WITHOUT ROWID stores the rows in primary-key order, so all of one shape's
+-- points sit together and come back in order quickly.
+CREATE TABLE shapes (
+    shape_id            TEXT NOT NULL,
+    shape_pt_sequence   INTEGER NOT NULL,
+    shape_pt_lat        REAL NOT NULL,
+    shape_pt_lon        REAL NOT NULL,
+    shape_dist_traveled REAL,
+    PRIMARY KEY (shape_id, shape_pt_sequence)
+) WITHOUT ROWID;

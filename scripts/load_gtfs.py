@@ -33,6 +33,7 @@ TABLES = [
     "calendar_dates",
     "trips",
     "stop_times",
+    "shapes",       # road paths for the maps; by far the biggest file
 ]
 
 
