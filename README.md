@@ -33,6 +33,12 @@ Everything uses the Python standard library; there are no packages to install.
 mkdir -p data/raw/trailways
 curl -fL -o data/raw/trailways/trailways_gtfs.zip https://cmscdn.trailways.com/gtfs/trailways_gtfs.zip
 
+#    and the map background: US state, Canadian province and lake outlines
+#    (Natural Earth, public domain, about 46 MB).
+mkdir -p data/raw/naturalearth
+curl -fL -o data/raw/naturalearth/ne_10m_admin_1_states_provinces.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson
+curl -fL -o data/raw/naturalearth/ne_10m_lakes.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson
+
 # 2. Load it into SQLite (rebuilds data/trailways.sqlite from scratch)
 python3 scripts/load_gtfs.py data/raw/trailways/trailways_gtfs.zip data/trailways.sqlite
 

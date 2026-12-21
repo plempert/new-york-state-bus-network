@@ -16,6 +16,9 @@ The project reached what it set out to do and is stopped here on purpose.
 - **Added 2026-12-21** (ideas taken from an earlier iPhone app, see "Town
   pages"): each town page lists its departures for a chosen date in time
   order, and the town list opens with a map of town dots.
+- **Network maps, same day:** the town list and every town page have a
+  zoomable map of the network along the real roads, with states, Canadian
+  provinces and lakes (see "Network maps").
 
 **Known limitations**
 - **One operator** (Trailways), so the network shown is a slice, not the
@@ -133,8 +136,8 @@ This project is for **riders**:
 - Trip planning, and checking whether a transfer actually connects.
 - Real-time data (delays, live bus locations).
 - Ticket sales (we may link to the operator's site).
-- A geographic or subway-style map. (A small orientation map of town dots
-  was added later; see "Town pages".)
+- A subway-style map. (A geographic network map was added later; see
+  "Network maps".)
 
 ## Data source: GTFS
 
@@ -150,8 +153,8 @@ a zip file of CSV tables. The ones that matter to us are:
 | `stop_times.txt` | Every stop each trip makes, with arrival/departure times |
 | `calendar.txt` / `calendar_dates.txt` | Which days each trip runs      |
 
-We don't need `shapes.txt` (exact road paths), since the line view doesn't
-draw geography.
+The line view doesn't need `shapes.txt` (exact road paths). It was loaded
+later, for the network maps only.
 
 Places to find feeds: Transitland, the Mobility Database, and operators' own
 websites.
@@ -178,7 +181,9 @@ websites.
 ### What's in the Trailways feed
 
 - **Size:** 229 MB, but `shapes.txt` alone is 229 MB. The schedule itself
-  (everything else) is under 200 KB. We skip `shapes.txt`.
+  (everything else) is under 200 KB. `shapes.txt` was skipped at first and
+  loaded later for the maps (2.9 million points; the database grows from
+  0.3 MB to 259 MB).
 - **Small and manageable:** 122 stops, 152 routes, 154 trips, 1,791 stop
   times. Stops are mostly in New York (115), plus a few in New Jersey,
   Ontario and Quebec.
@@ -329,13 +334,42 @@ on this date":
 - **Schedule period fixed:** the period shown is now from the latest trip
   start date to the earliest end date (Jan 6 – Jul 1, 2027). Before, it
   used the earliest start date, Jan 5, when only one trip started that day.
-- **Town map** at the top of the town list: an SVG drawn by Python, one dot
-  per town at the average position of its stops, no base map (so offline).
-  Labels for the 12 busiest towns, each on the side of its dot that covers
-  fewer other dots. Tap areas are drawn under all the dots so a tap on a dot
-  opens that town. **Limit:** some hamlets (around Woodstock, Keene/Keene
-  Valley) are a few pixels apart at phone size and can't be told apart by
-  tapping; the page points to the search box for those.
+- **Town map:** first a dots-only map of towns; replaced the same day by
+  the network maps below.
+
+### Network maps
+
+Added 2026-12-21. Code: `scripts/network_map.py` (drawing, in Python) and
+`web/map.js` (zooming, in the browser).
+
+- **Where:** the town list shows the whole network. Each town page shows
+  "Where you can go without changing buses": the lines and towns reachable
+  on one bus from there in green, the rest in grey.
+- **Lines follow the roads.** Each line between two towns is the piece of
+  one trip's shape between those two stops. `stop_times` says how far along
+  the shape each stop is (`shape_dist_traveled`, km), so the piece is "the
+  shape's points between those two distances": one SQL query. The points
+  (one every ~17 m) are thinned with the Douglas-Peucker method.
+  - **Thickness** grows with the square root of trips per week. Lines on
+    the same road are drawn on top of each other, so it shows each line's
+    own trips, not the total on the road.
+- **Background:** Natural Earth (public domain) state/province and lake
+  outlines, cut to the map's rectangle (Sutherland-Hodgman clipping). It's
+  one shared file, `map-base.svg`, pulled into every map with `<use>`, so
+  it's downloaded and cached once.
+- **Zooming** (up to 8x): `map.js` changes the SVG's viewBox. Lines keep
+  their thickness (`vector-effect: non-scaling-stroke`); dot sizes and font
+  sizes are divided by the zoom so they stay the same on screen. Buttons,
+  double-tap, two-finger pinch and trackpad pinch; drag to move when zoomed.
+- **Names by zoom level:** Python decides in advance at which zoom (1x, 2x,
+  4x or 8x) each name has room without overlapping another name or covering
+  a dot; `map.js` only shows or hides them. At 1x only hand-picked cities
+  (`CITIES` in `network_map.py`) are named. 12 hamlets never get a name
+  (too close to a neighbor), but show it on hover.
+- **Costs:** the site grew from 2.3 MB to 6.2 MB (each town page draws all
+  109 towns), all cached for offline use. Not checked on iPhone Safari:
+  `<use>` of an external file and the pinch handling should work there but
+  are untested.
 
 ### The PWA (installable, offline)
 

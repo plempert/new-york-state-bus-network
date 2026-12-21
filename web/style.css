@@ -166,14 +166,28 @@ tr { scroll-margin-top: 120px; }   /* leave the stops before it in view */
 
 .footer { font-size: 11px; color: #888; margin-top: 16px; line-height: 1.5; }
 
-/* ---------- Town map (towns.html) ----------
-   An SVG drawn by build_site.py: one dot per town, no base map. */
+/* ---------- Network maps (town list and town pages) ----------
+   One SVG per map; the shared background (map-base.svg) is pulled in with
+   <use>. map.js zooms by changing the viewBox and sets --k to the zoom, so
+   names keep the same size on screen: font size divided by k. */
 
-.town-map { display: block; width: 100%; height: auto; margin: 4px 0 12px;
-            background: #f6f7f6; border-radius: 10px; }
-.town-map .dot { fill: #0F6E56; }
-.town-map .hit { fill: transparent; }
-.town-map a:hover .dot { fill: #E24B4A; }
-.town-map a.faded .dot { fill: #c9cfcc; }
-.town-map text { font-size: 11px; fill: #333; pointer-events: none;
-                 paint-order: stroke; stroke: #f6f7f6; stroke-width: 3px; }
+.net-map { position: relative; margin: 4px 0 12px; border-radius: 10px; overflow: hidden;
+           background: #d5e3ea; }
+.net-map svg { display: block; width: 100%; height: auto;
+               touch-action: pan-y; }        /* page scrolls; pinches come to map.js */
+.net-map.zoomed svg { touch-action: none; cursor: grab; }  /* zoomed: drag moves the map */
+.net-map .dot { fill: #0F6E56; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.net-map .dot.other { fill: #aab4af; }
+.net-map .hit { fill: transparent; }
+.net-map circle.here { fill: #E24B4A; stroke: #fff; stroke-width: 2; }
+.net-map a:hover .dot { fill: #E24B4A; }
+.net-map a.faded .dot { fill: #c9cfcc; }
+.net-map text { font-size: calc(11px / var(--k, 1)); fill: #333; pointer-events: none;
+                paint-order: stroke; stroke: #f4f5f3; stroke-width: calc(3px / var(--k, 1));
+                stroke-linejoin: round; }
+.net-map text.other { fill: #858f8a; }
+.net-map text.here { font-size: calc(12px / var(--k, 1)); font-weight: 600; fill: #A32D2D; }
+.map-zoom { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; }
+.map-zoom button { width: 30px; height: 30px; border: 1px solid #c9d1cd; border-radius: 6px;
+                   background: #fff; color: #333; font-size: 18px; line-height: 1; cursor: pointer; }
+.map-zoom button:disabled { color: #c3c8c5; cursor: default; }
