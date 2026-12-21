@@ -8,6 +8,9 @@ and can be installed on a phone's home screen (a PWA).
 
 ![Mockup of the line strip](docs/mockups/line-strip.png)
 
+**Live:** https://plempert.github.io/new-york-state-bus-network/ (open it on a
+phone and use "Add to Home Screen" to install it).
+
 **Status: finished, not developed further.** The pages show the Trailways
 schedule valid **Jan 5 – Jul 1, 2027**. After that, rebuild with a fresh
 feed (below) or treat the times as out of date. See the Status section of
@@ -43,6 +46,21 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
 `data/raw/`, the SQLite file and `site/` aren't committed: they're all rebuilt
 by the commands above.
+
+## Publish it
+
+GitHub Pages serves the `gh-pages` branch, which holds only the built
+`site/` folder (plus an empty `.nojekyll` file, so Pages serves the files
+as they are). To publish a rebuild, copy `site/` into a fresh folder and
+force-push it as that branch:
+
+```bash
+rm -rf /tmp/ghpages && cp -R site /tmp/ghpages && touch /tmp/ghpages/.nojekyll
+cd /tmp/ghpages && git init -b gh-pages && git add -A && git commit -m "Built site"
+git push -f https://github.com/plempert/new-york-state-bus-network.git gh-pages
+```
+
+The branch is replaced each time, since its history is just old builds.
 
 ## What's where
 
